@@ -32,8 +32,9 @@ const formatRupiah = (value) => {
     const digits = String(value).replace(/\D/g, '');
     return digits ? new Intl.NumberFormat('id-ID').format(Number(digits)) : '';
 };
-const updateCurrency = (field, display, event) => {
+const updateCurrency = (field, event) => {
     const digits = event.target.value.replace(/\D/g, '');
+    const display = field === 'estimasi_upah' ? displayUpah : displayIuran;
     display.value = formatRupiah(digits);
     props.form[field] = digits;
     markTouched(field);
@@ -104,7 +105,7 @@ const closeMap = () => { mapOpen.value = false; };
                     <InputLabel for="estimasi_upah" value="Estimasi Upah" />
                     <div class="relative mt-1">
                         <span class="currency-prefix">Rp</span>
-                        <input id="estimasi_upah" :value="displayUpah" type="text" inputmode="numeric" placeholder="0" class="app-input form-interactive pl-10" :class="inputClass('estimasi_upah')" required @input="updateCurrency('estimasi_upah', displayUpah, $event)" @blur="markTouched('estimasi_upah')" />
+                        <input id="estimasi_upah" :value="displayUpah" type="text" inputmode="numeric" placeholder="0" class="app-input form-interactive pl-10" :class="inputClass('estimasi_upah')" required @input="updateCurrency('estimasi_upah', $event)" @blur="markTouched('estimasi_upah')" />
                     </div>
                     <InputError class="mt-1" :message="form.errors.estimasi_upah" />
                 </div>
@@ -112,7 +113,7 @@ const closeMap = () => { mapOpen.value = false; };
                     <InputLabel for="estimasi_iuran" value="Estimasi Iuran" />
                     <div class="relative mt-1">
                         <span class="currency-prefix">Rp</span>
-                        <input id="estimasi_iuran" :value="displayIuran" type="text" inputmode="numeric" placeholder="0" class="app-input form-interactive pl-10" :class="inputClass('estimasi_iuran')" required @input="updateCurrency('estimasi_iuran', displayIuran, $event)" @blur="markTouched('estimasi_iuran')" />
+                        <input id="estimasi_iuran" :value="displayIuran" type="text" inputmode="numeric" placeholder="0" class="app-input form-interactive pl-10" :class="inputClass('estimasi_iuran')" required @input="updateCurrency('estimasi_iuran', $event)" @blur="markTouched('estimasi_iuran')" />
                     </div>
                     <InputError class="mt-1" :message="form.errors.estimasi_iuran" />
                 </div>
