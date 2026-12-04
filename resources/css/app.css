@@ -87,7 +87,7 @@
         }
 
     .app-input {
-        @apply w-full rounded-lg border-white/80 bg-white/70 text-sm text-slate-800 shadow-sm
+        @apply min-h-[44px] w-full rounded-lg border-white/80 bg-white/70 text-sm text-slate-800 shadow-sm
             transition duration-150
             focus:border-[#05ADDC] focus:ring-2 focus:ring-[#05ADDC]/30;
     }
@@ -158,7 +158,7 @@
     }
 
     .coordinate-success {
-        @apply flex h-7 w-7 animate-pulse items-center justify-center rounded-full bg-[#3AB44A] text-sm font-black text-white shadow-lg shadow-[#3AB44A]/30;
+        @apply flex h-7 w-7 items-center justify-center rounded-full bg-[#087A43] text-sm font-black text-white;
     }
 
     .map-picker-button,
@@ -168,7 +168,7 @@
     }
 
     .map-picker-button {
-        @apply w-full border border-[#05ADDC]/30 bg-[#05ADDC]/90 px-4 py-3 text-sm shadow-[#05ADDC]/20 hover:-translate-y-0.5 hover:bg-[#05ADDC] hover:shadow-xl;
+        @apply w-full border border-[#087A43] bg-[#087A43] px-4 py-3 text-sm shadow-[#087A43]/20 hover:-translate-y-0.5 hover:bg-[#056B39] hover:shadow-xl;
     }
 
     .map-confirm-button,
@@ -316,14 +316,8 @@
     to { opacity: 0; transform: translateY(-18px) scale(1.02); }
 }
 
-@keyframes ambient-drift {
-    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-    50% { transform: translate3d(18px, -10px, 0) scale(1.08); }
-}
-
 .splash-enter-active { animation: splash-enter 420ms cubic-bezier(.22, 1, .36, 1); }
 .splash-leave-active { animation: splash-exit 500ms cubic-bezier(.22, 1, .36, 1); }
-.ambient-drift { animation: ambient-drift 8s ease-in-out infinite; }
 
 .glass-surface {
     border: 1px solid rgba(255, 255, 255, 0.55);

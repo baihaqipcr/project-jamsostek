@@ -5,6 +5,10 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
+    Route::get('/api/potensi/geojson', [PotensiController::class, 'geojson'])->name('api.potensi.geojson');
+    Route::get('/api/potensi/choropleth', [PotensiController::class, 'choropleth'])->name('api.potensi.choropleth');
+    Route::get('/peta', [PotensiController::class, 'peta'])->name('potensi.peta');
+
     Route::get('/', function () {
         return redirect()->route('potensi.index');
     })->name('home');
@@ -26,6 +30,7 @@ Route::middleware('auth')->group(function () {
         Route::get('{potensi}', [PotensiController::class, 'show'])->name('show');
         Route::put('{potensi}', [PotensiController::class, 'update'])->name('update');
         Route::patch('{potensi}', [PotensiController::class, 'update']);
+        Route::patch('{potensi}/status', [PotensiController::class, 'updateStatus'])->name('status.update');
         Route::delete('{potensi}', [PotensiController::class, 'destroy'])->name('destroy');
     });
 

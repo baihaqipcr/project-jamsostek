@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Maatwebsite\Excel\Facades\Excel;
 
 class PotensiController extends Controller
 {
@@ -30,6 +31,10 @@ class PotensiController extends Controller
 
         if ($request->filled('status')) {
             $query->where('status_tindak_lanjut', $request->string('status'));
+        }
+
+        if ($request->filled('kecamatan')) {
+            $query->where('kecamatan', $request->string('kecamatan'));
         }
 
         $filteredAggregates = (clone $query)
@@ -54,6 +59,7 @@ class PotensiController extends Controller
             'filters' => [
                 'segmen' => $request->string('segmen')->toString(),
                 'status' => $request->string('status')->toString(),
+                'kecamatan' => $request->string('kecamatan')->toString(),
             ],
         ]);
     }
@@ -61,6 +67,11 @@ class PotensiController extends Controller
     public function create(): Response
     {
         return Inertia::render('Potensi/Create');
+    }
+
+    public function peta(): Response
+    {
+        return Inertia::render('Potensi/Peta');
     }
 
     public function store(StorePotensiRequest $request): RedirectResponse
@@ -107,9 +118,106 @@ class PotensiController extends Controller
     public function destroy(int $potensi): RedirectResponse
     {
         $potensi = $this->ownedPotensi($potensi);
+        $potensi->update(['user_id' => null]);
         $potensi->delete();
 
         return redirect()->route('potensi.index')->with('success', 'Potensi berhasil dihapus.');
+    }
+
+    public function geojson(Request $request): JsonResponse
+    {
+        $query = $this->spatialQuery($request);
+        $query->whereNotNull('latitude')->whereNotNull('longitude');
+
+        $features = $query->get()->map(fn (Potensi $potensi) => [
+            'type' => 'Feature',
+            'properties' => [
+                'id' => $potensi->id,
+                'nama_usaha' => $potensi->nama_usaha,
+                'segmen' => $potensi->segmen,
+                'kecamatan' => $potensi->kecamatan,
+                'status' => $potensi->status_tindak_lanjut,
+                'estimasi_tk' => $potensi->estimasi_tk,
+                'estimasi_iuran' => (float) $potensi->estimasi_iuran,
+                'user_id' => $potensi->user_id,
+            ],
+            'geometry' => [
+                'type' => 'Point',
+                'coordinates' => [(float) $potensi->longitude, (float) $potensi->latitude],
+            ],
+        ]);
+
+        return response()->json([
+            'type' => 'FeatureCollection',
+            'features' => $features,
+        ]);
+    }
+
+    public function choropleth(Request $request): JsonResponse
+    {
+        $query = $this->spatialQuery($request);
+        $aggregates = $query
+            ->whereNotNull('kecamatan')
+            ->selectRaw('kecamatan, COUNT(*) as jumlah_potensi, COALESCE(SUM(estimasi_tk), 0) as total_tk, COALESCE(SUM(estimasi_iuran), 0) as total_iuran')
+            ->groupBy('kecamatan')
+            ->get()
+            ->keyBy('kecamatan');
+
+        $districtPath = public_path('geojson/pekanbaru_kecamatan.geojson');
+        $districts = is_file($districtPath)
+            ? json_decode((string) file_get_contents($districtPath), true)
+            : ['type' => 'FeatureCollection', 'features' => []];
+
+        foreach (array_keys($districts['features'] ?? []) as $index) {
+            $district = &$districts['features'][$index];
+            $name = $district['properties']['name'] ?? null;
+            $aggregate = $name ? $aggregates->get($name) : null;
+            $district['properties']['jumlah_potensi'] = $aggregate ? (int) $aggregate->jumlah_potensi : 0;
+            $district['properties']['total_tk'] = $aggregate ? (int) $aggregate->total_tk : 0;
+            $district['properties']['total_iuran'] = $aggregate ? (float) $aggregate->total_iuran : 0;
+        }
+        unset($district);
+
+        return response()->json($districts);
+    }
+
+    protected function spatialQuery(Request $request)
+    {
+        $query = Potensi::query();
+
+        $scope = $request->string('scope')->toString();
+        $isAdmin = in_array(Auth::user()->role ?? null, ['Admin', 'Kepala Bidang'], true);
+
+        if ($scope !== 'all' || ! $isAdmin) {
+            $query->where('user_id', Auth::id());
+        }
+
+        if ($request->filled('kecamatan')) {
+            $query->where('kecamatan', $request->string('kecamatan'));
+        }
+        if ($request->filled('segmen')) {
+            $query->where('segmen', $request->string('segmen'));
+        }
+        if ($request->filled('status')) {
+            $query->where('status_tindak_lanjut', $request->string('status'));
+        }
+
+        return $query;
+    }
+
+    public function updateStatus(Request $request, int $potensi): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status_tindak_lanjut' => ['required', 'in:Belum dihubungi,Sudah dihubungi,Jadi peserta,Ditolak'],
+        ], [
+            'required' => 'Status tindak lanjut wajib dipilih.',
+            'in' => 'Status tindak lanjut tidak valid.',
+        ]);
+
+        $potensi = $this->ownedPotensi($potensi);
+        $potensi->update($validated);
+
+        return back()->with('success', 'Status tindak lanjut berhasil diperbarui.');
     }
 
     public function downloadSp1(int $potensi)
@@ -122,13 +230,13 @@ class PotensiController extends Controller
             'tanggal_cetak_sp1' => now(),
         ]);
 
-        if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
+        if (class_exists(Pdf::class)) {
             $pdf = Pdf::loadView('potensi.sp1', compact('potensi'));
 
             return $pdf->download(sprintf('SP1_%s.pdf', $potensi->id));
         }
 
-        $content = "%PDF-1.4\n%âãÏÓ\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Contents 4 0 R >>\nendobj\n4 0 obj\n<< /Length 44 >>\nstream\nBT /F1 12 Tf 10 100 Td (SP1: " . addslashes($potensi->nama_usaha) . ") Tj ET\nendstream\nendobj\nxref\n0 5\n0000000000 65535 f \n0000000010 00000 n \n0000000053 00000 n \n0000000100 00000 n \n0000000200 00000 n \ntrailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n%%EOF";
+        $content = "%PDF-1.4\n%âãÏÓ\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Contents 4 0 R >>\nendobj\n4 0 obj\n<< /Length 44 >>\nstream\nBT /F1 12 Tf 10 100 Td (SP1: ".addslashes($potensi->nama_usaha).") Tj ET\nendstream\nendobj\nxref\n0 5\n0000000000 65535 f \n0000000010 00000 n \n0000000053 00000 n \n0000000100 00000 n \n0000000200 00000 n \ntrailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n%%EOF";
 
         return response($content, 200, [
             'Content-Type' => 'application/pdf',
@@ -142,8 +250,8 @@ class PotensiController extends Controller
             ->with(['programPotensi', 'user'])
             ->get();
 
-        if (class_exists(\Maatwebsite\Excel\Facades\Excel::class)) {
-            return \Maatwebsite\Excel\Facades\Excel::download(new PotensiExport($potensis), 'Export_Potensi_KSI.xlsx');
+        if (class_exists(Excel::class)) {
+            return Excel::download(new PotensiExport($potensis), 'Export_Potensi_KSI.xlsx');
         }
 
         $headings = [
@@ -193,8 +301,8 @@ class PotensiController extends Controller
 
     public function downloadTemplate()
     {
-        if (class_exists(\Maatwebsite\Excel\Facades\Excel::class)) {
-            return \Maatwebsite\Excel\Facades\Excel::download(new PotensiTemplateExport, 'Template_Import_Potensi_KSI.xlsx');
+        if (class_exists(Excel::class)) {
+            return Excel::download(new PotensiTemplateExport, 'Template_Import_Potensi_KSI.xlsx');
         }
 
         // Graceful fallback if the Excel package is unavailable.
@@ -218,6 +326,7 @@ class PotensiController extends Controller
         $errors = [];
         $created = 0;
         $updated = 0;
+        $skipped = [];
 
         DB::beginTransaction();
 
@@ -242,13 +351,41 @@ class PotensiController extends Controller
                         }
                     }
 
-                    // Only records with an NPWP can be matched to an existing record.
-                    $potensi = filled($data['npwp'] ?? null)
-                        ? Potensi::updateOrCreate(
-                            ['user_id' => Auth::id(), 'npwp' => $data['npwp']],
-                            $data
-                        )
-                        : Potensi::create($data);
+                    $query = Potensi::query();
+                    if (filled($data['npwp'] ?? null)) {
+                        $query->where('npwp', $data['npwp']);
+                    } else {
+                        $query->where('nama_usaha', $data['nama_usaha']);
+                    }
+
+                    $activePotensi = (clone $query)->whereNotNull('user_id')->first();
+
+                    if ($activePotensi && $activePotensi->user_id !== Auth::id()) {
+                        $skipped[] = [
+                            'row' => $rowNumber,
+                            'nama_usaha' => $data['nama_usaha'],
+                            'alasan' => 'Data masih digunakan oleh petugas lain.',
+                        ];
+
+                        continue;
+                    }
+
+                    $potensi = $activePotensi && $activePotensi->user_id === Auth::id()
+                        ? $activePotensi
+                        : Potensi::withTrashed()->where(function ($query) use ($data) {
+                            if (filled($data['npwp'] ?? null)) {
+                                $query->where('npwp', $data['npwp']);
+                            } else {
+                                $query->where('nama_usaha', $data['nama_usaha']);
+                            }
+                        })->first();
+
+                    if ($potensi) {
+                        $potensi->restore();
+                        $potensi->update($data);
+                    } else {
+                        $potensi = Potensi::create($data);
+                    }
 
                     $this->syncProgramPotensi($potensi, $programs);
 
@@ -282,6 +419,7 @@ class PotensiController extends Controller
         return response()->json([
             'created' => $created,
             'updated' => $updated,
+            'skipped' => $skipped,
             'errors' => $errors,
         ]);
     }
@@ -295,6 +433,7 @@ class PotensiController extends Controller
             'segmen' => ['required', 'in:PU,BPU,Jakon'],
             'uraian' => ['required', 'string'],
             'alamat' => ['required', 'string', 'max:500'],
+            'kecamatan' => ['nullable', 'in:Binawidya,Bukit Raya,Kulim,Lima Puluh,Marpoyan Damai,Payung Sekaki,Pekanbaru Kota,Rumbai,Rumbai Barat,Rumbai Timur,Sail,Senapelan,Sukajadi,Tenayan Raya,Tuah Madani'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'estimasi_tk' => ['required', 'integer', 'min:1'],
@@ -302,7 +441,7 @@ class PotensiController extends Controller
             'estimasi_iuran' => ['required', 'numeric', 'min:0'],
             'programs' => ['nullable', 'array'],
             'programs.*' => ['string', 'in:JKK,JKM,JHT,JP,JKP'],
-            'status_tindak_lanjut' => ['nullable', 'string', 'max:255'],
+            'status_tindak_lanjut' => ['nullable', 'in:Belum dihubungi,Sudah dihubungi,Jadi peserta,Ditolak'],
             'catatan' => ['nullable', 'string'],
         ], [
             'required' => ':attribute wajib diisi.',
@@ -319,6 +458,7 @@ class PotensiController extends Controller
             'segmen' => 'segmen',
             'uraian' => 'uraian',
             'alamat' => 'alamat',
+            'kecamatan' => 'kecamatan',
             'latitude' => 'latitude',
             'longitude' => 'longitude',
             'estimasi_tk' => 'estimasi tenaga kerja',
@@ -356,7 +496,7 @@ class PotensiController extends Controller
     {
         $potensi->programPotensi()->delete();
 
-        foreach ($programs as $program) {
+        foreach (array_unique($programs) as $program) {
             $potensi->programPotensi()->create([
                 'jenis_program' => $program,
             ]);

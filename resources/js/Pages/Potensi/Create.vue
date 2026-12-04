@@ -9,6 +9,7 @@ const form = useForm({
     segmen: '',
     uraian: '',
     alamat: '',
+    kecamatan: '',
     latitude: '',
     longitude: '',
     estimasi_tk: '',

@@ -18,6 +18,7 @@ const form = useForm({
     segmen: props.potensi.segmen,
     uraian: props.potensi.uraian,
     alamat: props.potensi.alamat,
+    kecamatan: props.potensi.kecamatan ?? '',
     latitude: props.potensi.latitude ?? '',
     longitude: props.potensi.longitude ?? '',
     estimasi_tk: props.potensi.estimasi_tk,

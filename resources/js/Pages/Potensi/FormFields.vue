@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import LocationMap from '@/Components/LocationMap.vue';
@@ -13,6 +13,7 @@ const props = defineProps({
 
 const programs = ['JKK', 'JKM', 'JHT', 'JP', 'JKP'];
 const statuses = ['Belum dihubungi', 'Sudah dihubungi', 'Jadi peserta', 'Ditolak'];
+const kecamatans = ['Binawidya', 'Bukit Raya', 'Kulim', 'Lima Puluh', 'Marpoyan Damai', 'Payung Sekaki', 'Pekanbaru Kota', 'Rumbai', 'Rumbai Barat', 'Rumbai Timur', 'Sail', 'Senapelan', 'Sukajadi', 'Tenayan Raya', 'Tuah Madani'];
 const mapOpen = ref(false);
 const touched = ref({});
 const displayUpah = ref(String(props.form.estimasi_upah ?? ''));
@@ -41,6 +42,14 @@ const updateCurrency = (field, event) => {
 };
 const coordinatesPicked = computed(() => Boolean(props.form.latitude && props.form.longitude));
 const closeMap = () => { mapOpen.value = false; };
+const handleEscape = (event) => {
+    if (event.key === 'Escape' && mapOpen.value) {
+        closeMap();
+    }
+};
+
+onMounted(() => window.addEventListener('keydown', handleEscape));
+onBeforeUnmount(() => window.removeEventListener('keydown', handleEscape));
 </script>
 
 <template>
@@ -68,9 +77,9 @@ const closeMap = () => { mapOpen.value = false; };
                     <InputLabel for="segmen" value="Segmen" />
                     <select id="segmen" v-model="form.segmen" class="app-input form-interactive mt-1" :class="inputClass('segmen')" required @blur="markTouched('segmen')">
                         <option value="">Pilih segmen</option>
-                        <option value="PU">PU — Penerima Upah</option>
-                        <option value="BPU">BPU — Bukan Penerima Upah</option>
-                        <option value="Jakon">Jakon — Jasa Konstruksi</option>
+                        <option value="PU">PU (Penerima Upah)</option>
+                        <option value="BPU">BPU (Bukan Penerima Upah)</option>
+                        <option value="Jakon">Jakon (Jasa Konstruksi)</option>
                     </select>
                     <InputError class="mt-1" :message="form.errors.segmen" />
                 </div>
@@ -150,6 +159,14 @@ const closeMap = () => { mapOpen.value = false; };
                     <InputLabel for="alamat" value="Alamat Lengkap" />
                     <textarea id="alamat" v-model="form.alamat" rows="3" class="app-input form-interactive mt-1" :class="inputClass('alamat')" required @blur="markTouched('alamat')" />
                     <InputError class="mt-1" :message="form.errors.alamat" />
+                </div>
+                <div>
+                    <InputLabel for="kecamatan" value="Kecamatan" />
+                    <select id="kecamatan" v-model="form.kecamatan" class="app-input form-interactive mt-1">
+                        <option value="">Pilih kecamatan</option>
+                        <option v-for="kecamatan in kecamatans" :key="kecamatan" :value="kecamatan">{{ kecamatan }}</option>
+                    </select>
+                    <InputError class="mt-1" :message="form.errors.kecamatan" />
                 </div>
                 <div class="coordinate-panel">
                     <div class="flex items-center justify-between gap-3">

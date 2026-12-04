@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StorePotensiRequest extends FormRequest
@@ -17,7 +18,7 @@ class StorePotensiRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -28,6 +29,7 @@ class StorePotensiRequest extends FormRequest
             'segmen' => ['required', 'in:PU,BPU,Jakon'],
             'uraian' => ['required', 'string'],
             'alamat' => ['required', 'string', 'max:500'],
+            'kecamatan' => ['nullable', 'in:Binawidya,Bukit Raya,Kulim,Lima Puluh,Marpoyan Damai,Payung Sekaki,Pekanbaru Kota,Rumbai,Rumbai Barat,Rumbai Timur,Sail,Senapelan,Sukajadi,Tenayan Raya,Tuah Madani'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'estimasi_tk' => ['required', 'integer', 'min:1'],
@@ -35,7 +37,7 @@ class StorePotensiRequest extends FormRequest
             'estimasi_iuran' => ['required', 'numeric', 'min:0'],
             'programs' => ['nullable', 'array'],
             'programs.*' => ['string', 'in:JKK,JKM,JHT,JP,JKP'],
-            'status_tindak_lanjut' => ['nullable', 'string', 'max:255'],
+            'status_tindak_lanjut' => ['nullable', 'in:Belum dihubungi,Sudah dihubungi,Jadi peserta,Ditolak'],
             'catatan' => ['nullable', 'string'],
         ];
     }
@@ -49,6 +51,7 @@ class StorePotensiRequest extends FormRequest
             'segmen' => 'segmen',
             'uraian' => 'uraian',
             'alamat' => 'alamat',
+            'kecamatan' => 'kecamatan',
             'latitude' => 'latitude',
             'longitude' => 'longitude',
             'estimasi_tk' => 'estimasi tenaga kerja',

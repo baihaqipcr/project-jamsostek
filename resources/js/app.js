@@ -16,7 +16,7 @@ createInertiaApp({
     resolve: async (name) => {
         const page = await resolvePageComponent(`./Pages/${name}.vue`, pages);
 
-        if (!name.startsWith('Auth/') && name !== 'Welcome' && name !== 'Error') {
+        if (!name.startsWith('Auth/') && name !== 'Welcome' && name !== 'Error' && name !== 'Potensi/Peta') {
             page.default.layout = page.default.layout || MainLayout;
         }
 

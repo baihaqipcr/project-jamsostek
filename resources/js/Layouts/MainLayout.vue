@@ -30,8 +30,8 @@ onMounted(() => {
 <template>
     <div class="relative min-h-screen overflow-hidden">
         <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
-            <div class="ambient-drift absolute -left-24 top-24 h-64 w-64 rounded-full bg-[#3AB44A]/10 blur-3xl" />
-            <div class="ambient-drift absolute -right-24 top-8 h-72 w-72 rounded-full bg-[#05ADDC]/10 blur-3xl" style="animation-delay: -3s" />
+            <div class="absolute -left-24 top-24 h-64 w-64 rounded-full bg-[#3AB44A]/10 blur-3xl" />
+            <div class="absolute -right-24 top-8 h-72 w-72 rounded-full bg-[#05ADDC]/10 blur-3xl" />
             <div class="absolute bottom-0 left-1/3 h-56 w-56 rounded-full bg-[#D6E65D]/10 blur-3xl" />
         </div>
 

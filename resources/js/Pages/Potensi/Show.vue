@@ -1,6 +1,6 @@
 <script setup>
 import LocationMap from '@/Components/LocationMap.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 
 const props = defineProps({
     potensi: {
@@ -11,6 +11,13 @@ const props = defineProps({
 
 const formatNumber = (value) => Number(value || 0).toLocaleString('id-ID');
 const formatDate = (value) => (value ? String(value).slice(0, 10).split('-').reverse().join('-') : '-');
+const updateStatus = (event) => {
+    router.patch(route('potensi.status.update', props.potensi.id), {
+        status_tindak_lanjut: event.target.value,
+    }, {
+        preserveScroll: true,
+    });
+};
 </script>
 
 <template>
@@ -55,6 +62,10 @@ const formatDate = (value) => (value ? String(value).slice(0, 10).split('-').rev
                 <p class="mt-1 whitespace-pre-line">{{ potensi.alamat }}</p>
             </div>
             <div>
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Kecamatan</p>
+                <p class="mt-1">{{ potensi.kecamatan || '-' }}</p>
+            </div>
+            <div>
                 <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Latitude</p>
                 <p class="mt-1">{{ potensi.latitude ?? '-' }}</p>
             </div>
@@ -80,7 +91,17 @@ const formatDate = (value) => (value ? String(value).slice(0, 10).split('-').rev
             </div>
             <div>
                 <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Status Tindak Lanjut</p>
-                <p class="mt-1">{{ potensi.status_tindak_lanjut }}</p>
+                <select
+                    class="app-input mt-1"
+                    :value="potensi.status_tindak_lanjut"
+                    aria-label="Status tindak lanjut"
+                    @change="updateStatus"
+                >
+                    <option value="Belum dihubungi">Belum dihubungi</option>
+                    <option value="Sudah dihubungi">Sudah dihubungi</option>
+                    <option value="Jadi peserta">Jadi peserta</option>
+                    <option value="Ditolak">Ditolak</option>
+                </select>
             </div>
             <div class="md:col-span-2">
                 <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Program Potensi</p>

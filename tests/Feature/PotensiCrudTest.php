@@ -60,6 +60,58 @@ class PotensiCrudTest extends TestCase
         );
     }
 
+    public function test_authenticated_user_can_update_status_directly_and_filter_it(): void
+    {
+        $user = User::factory()->create();
+        $potensi = $this->createPotensiForTest($user, 'PU', 'Belum dihubungi', 100000, 10);
+
+        $this->actingAs($user)
+            ->from(route('potensi.index'))
+            ->patch(route('potensi.status.update', $potensi), [
+                'status_tindak_lanjut' => 'Jadi peserta',
+            ])
+            ->assertRedirect(route('potensi.index'));
+
+        $this->assertDatabaseHas('potensi', [
+            'id' => $potensi->id,
+            'status_tindak_lanjut' => 'Jadi peserta',
+        ]);
+
+        $filtered = $this->actingAs($user)->get('/potensi?segmen=PU&status=Jadi%20peserta');
+        $filtered->assertOk();
+        $filtered->assertInertia(fn (Assert $page) => $page
+            ->component('Potensi/Index')
+            ->where('filters.status', 'Jadi peserta')
+            ->where('potensis.data.0.status_tindak_lanjut', 'Jadi peserta')
+        );
+    }
+
+    public function test_status_update_rejects_invalid_value_and_other_users_data(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $potensi = $this->createPotensiForTest($owner, 'PU', 'Belum dihubungi', 100000, 10);
+
+        $this->actingAs($owner)
+            ->from(route('potensi.show', $potensi))
+            ->patch(route('potensi.status.update', $potensi), [
+                'status_tindak_lanjut' => 'Status tidak dikenal',
+            ])
+            ->assertRedirect(route('potensi.show', $potensi))
+            ->assertSessionHasErrors('status_tindak_lanjut');
+
+        $this->actingAs($otherUser)
+            ->patch(route('potensi.status.update', $potensi), [
+                'status_tindak_lanjut' => 'Ditolak',
+            ])
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('potensi', [
+            'id' => $potensi->id,
+            'status_tindak_lanjut' => 'Belum dihubungi',
+        ]);
+    }
+
     public function test_unknown_page_renders_not_found(): void
     {
         $user = User::factory()->create();
@@ -100,6 +152,364 @@ class PotensiCrudTest extends TestCase
         ]);
     }
 
+    public function test_authenticated_user_can_view_update_and_delete_owned_potensi(): void
+    {
+        $user = User::factory()->create();
+        $potensi = Potensi::create([
+            'user_id' => $user->id,
+            'tanggal_input' => '2026-08-31',
+            'nama_usaha' => 'PT Uji CRUD',
+            'segmen' => 'PU',
+            'uraian' => 'Uraian awal',
+            'alamat' => 'Alamat awal',
+            'estimasi_tk' => 10,
+            'estimasi_upah' => 10000000,
+            'estimasi_iuran' => 1000000,
+            'status_tindak_lanjut' => 'Belum dihubungi',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('potensi.show', $potensi))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Potensi/Show')
+                ->where('potensi.nama_usaha', 'PT Uji CRUD')
+            );
+
+        $this->actingAs($user)
+            ->get(route('potensi.edit', $potensi))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Potensi/Edit')
+                ->where('potensi.nama_usaha', 'PT Uji CRUD')
+            );
+
+        $this->actingAs($user)
+            ->put(route('potensi.update', $potensi), [
+                'tanggal_input' => '2026-09-01',
+                'nama_usaha' => 'PT Uji CRUD Updated',
+                'segmen' => 'BPU',
+                'uraian' => 'Uraian diperbarui',
+                'alamat' => 'Alamat diperbarui',
+                'estimasi_tk' => 20,
+                'estimasi_upah' => 20000000,
+                'estimasi_iuran' => 2000000,
+                'status_tindak_lanjut' => 'Sudah dihubungi',
+                'programs' => ['JKM', 'JP'],
+            ])
+            ->assertRedirect(route('potensi.show', $potensi));
+
+        $this->assertDatabaseHas('potensi', [
+            'id' => $potensi->id,
+            'nama_usaha' => 'PT Uji CRUD Updated',
+            'segmen' => 'BPU',
+            'status_tindak_lanjut' => 'Sudah dihubungi',
+        ]);
+        $this->assertDatabaseCount('program_potensi', 2);
+        $this->assertDatabaseHas('program_potensi', ['potensi_id' => $potensi->id, 'jenis_program' => 'JKM']);
+        $this->assertDatabaseHas('program_potensi', ['potensi_id' => $potensi->id, 'jenis_program' => 'JP']);
+
+        $this->actingAs($user)
+            ->delete(route('potensi.destroy', $potensi))
+            ->assertRedirect(route('potensi.index'));
+
+        $this->assertSoftDeleted('potensi', ['id' => $potensi->id]);
+        $this->assertDatabaseMissing('potensi', ['id' => $potensi->id, 'deleted_at' => null]);
+    }
+
+    public function test_potensi_validation_rejects_invalid_numbers_and_coordinates(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->from('/potensi/create')->post('/potensi', [
+            'tanggal_input' => '2026-08-31',
+            'nama_usaha' => 'PT Validasi',
+            'segmen' => 'PU',
+            'uraian' => 'Uji validasi',
+            'alamat' => 'Alamat uji',
+            'latitude' => 91,
+            'longitude' => -181,
+            'estimasi_tk' => 0,
+            'estimasi_upah' => -1,
+            'estimasi_iuran' => -1,
+        ]);
+
+        $response
+            ->assertRedirect('/potensi/create')
+            ->assertSessionHasErrors([
+                'latitude',
+                'longitude',
+                'estimasi_tk',
+                'estimasi_upah',
+                'estimasi_iuran',
+            ]);
+        $this->assertDatabaseMissing('potensi', ['nama_usaha' => 'PT Validasi']);
+    }
+
+    public function test_required_fields_and_missing_coordinates_are_rejected_clearly(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->from('/potensi/create')->post('/potensi', [
+            'tanggal_input' => '',
+            'nama_usaha' => '',
+            'segmen' => '',
+            'uraian' => '',
+            'alamat' => '',
+            'latitude' => null,
+            'longitude' => null,
+            'estimasi_tk' => '',
+            'estimasi_upah' => '',
+            'estimasi_iuran' => '',
+        ]);
+
+        $response
+            ->assertRedirect('/potensi/create')
+            ->assertSessionHasErrors([
+                'tanggal_input',
+                'nama_usaha',
+                'segmen',
+                'uraian',
+                'alamat',
+                'estimasi_tk',
+                'estimasi_upah',
+                'estimasi_iuran',
+            ]);
+    }
+
+    public function test_authenticated_user_can_store_and_view_location_coordinates(): void
+    {
+        $user = User::factory()->create();
+
+        $createResponse = $this->actingAs($user)->post('/potensi', [
+            'tanggal_input' => '2026-09-01',
+            'nama_usaha' => 'PT Lokasi Uji',
+            'segmen' => 'Jakon',
+            'uraian' => 'Lokasi proyek konstruksi',
+            'alamat' => 'Jl. Sudirman, Pekanbaru',
+            'latitude' => 0.5104397,
+            'longitude' => 101.4383095,
+            'estimasi_tk' => 35,
+            'estimasi_upah' => 35000000,
+            'estimasi_iuran' => 3500000,
+            'status_tindak_lanjut' => 'Belum dihubungi',
+        ]);
+
+        $createResponse->assertRedirect('/potensi');
+
+        $potensi = Potensi::firstWhere('nama_usaha', 'PT Lokasi Uji');
+
+        $this->assertNotNull($potensi);
+        $this->assertDatabaseHas('potensi', [
+            'id' => $potensi->id,
+            'latitude' => 0.5104397,
+            'longitude' => 101.4383095,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('potensi.show', $potensi))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Potensi/Show')
+                ->where('potensi.latitude', '0.5104397')
+                ->where('potensi.longitude', '101.4383095')
+            );
+    }
+
+    public function test_spatial_api_returns_geojson_and_choropleth_data(): void
+    {
+        $user = User::factory()->create();
+        Potensi::create([
+            'user_id' => $user->id,
+            'tanggal_input' => '2026-09-01',
+            'nama_usaha' => 'PT Data Spasial',
+            'npwp' => '123456789012345',
+            'kecamatan' => 'Sukajadi',
+            'segmen' => 'PU',
+            'uraian' => 'Uji API spasial',
+            'alamat' => 'Jl. Sudirman',
+            'latitude' => 0.5100000,
+            'longitude' => 101.4380000,
+            'estimasi_tk' => 25,
+            'estimasi_upah' => 25000000,
+            'estimasi_iuran' => 2500000,
+            'status_tindak_lanjut' => 'Jadi peserta',
+        ]);
+
+        $this->actingAs($user)
+            ->get('/api/potensi/geojson')
+            ->assertOk()
+            ->assertJsonPath('type', 'FeatureCollection')
+            ->assertJsonCount(1, 'features');
+
+        $choropleth = $this->actingAs($user)
+            ->get('/api/potensi/choropleth')
+            ->assertOk()
+            ->assertJsonCount(15, 'features');
+
+        $sukajadi = collect($choropleth->json('features'))
+            ->first(fn (array $feature) => ($feature['properties']['name'] ?? null) === 'Sukajadi');
+
+        $this->assertNotNull($sukajadi);
+        $this->assertSame(1, $sukajadi['properties']['jumlah_potensi']);
+        $this->assertSame(25, $sukajadi['properties']['total_tk']);
+    }
+
+    public function test_import_skips_data_owned_by_another_user(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        Potensi::create([
+            'user_id' => $owner->id,
+            'tanggal_input' => '2026-09-01',
+            'nama_usaha' => 'PT Milik Petugas A',
+            'npwp' => '123456789012345',
+            'kecamatan' => 'Sukajadi',
+            'segmen' => 'PU',
+            'uraian' => 'Data milik petugas lain',
+            'alamat' => 'Jl. Pemilik',
+            'estimasi_tk' => 10,
+            'estimasi_upah' => 10000000,
+            'estimasi_iuran' => 1000000,
+            'status_tindak_lanjut' => 'Belum dihubungi',
+        ]);
+
+        $response = $this->actingAs($otherUser)->postJson(route('potensi.import.store'), [
+            'rows' => [[
+                'tanggal_input' => '2026-09-01',
+                'nama_usaha' => 'PT Milik Petugas A',
+                'npwp' => '123456789012345',
+                'kecamatan' => 'Sukajadi',
+                'segmen' => 'PU',
+                'uraian' => 'Data impor',
+                'alamat' => 'Jl. Impor',
+                'estimasi_tk' => 10,
+                'estimasi_upah' => 10000000,
+                'estimasi_iuran' => 1000000,
+                'programs' => [],
+                'status_tindak_lanjut' => 'Belum dihubungi',
+            ]],
+        ]);
+
+        $response->assertOk();
+        $response->assertJsonCount(1, 'skipped');
+        $this->assertDatabaseHas('potensi', [
+            'npwp' => '123456789012345',
+            'user_id' => $owner->id,
+        ]);
+    }
+
+    public function test_soft_deleted_data_can_be_claimed_by_another_user(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $potensi = Potensi::create([
+            'user_id' => $owner->id,
+            'tanggal_input' => '2026-09-01',
+            'nama_usaha' => 'PT Pelepasan Data',
+            'npwp' => '123456789012345',
+            'kecamatan' => 'Sukajadi',
+            'segmen' => 'PU',
+            'uraian' => 'Data dilepas',
+            'alamat' => 'Jl. Lama',
+            'estimasi_tk' => 10,
+            'estimasi_upah' => 10000000,
+            'estimasi_iuran' => 1000000,
+            'status_tindak_lanjut' => 'Belum dihubungi',
+        ]);
+
+        $this->actingAs($owner)
+            ->delete(route('potensi.destroy', $potensi))
+            ->assertRedirect(route('potensi.index'));
+
+        $this->assertSoftDeleted('potensi', ['id' => $potensi->id]);
+
+        $response = $this->actingAs($otherUser)->postJson(route('potensi.import.store'), [
+            'rows' => [[
+                'tanggal_input' => '2026-09-02',
+                'nama_usaha' => 'PT Pelepasan Data',
+                'npwp' => '123456789012345',
+                'kecamatan' => 'Sukajadi',
+                'segmen' => 'BPU',
+                'uraian' => 'Diambil petugas lain',
+                'alamat' => 'Jl. Baru',
+                'estimasi_tk' => 12,
+                'estimasi_upah' => 12000000,
+                'estimasi_iuran' => 1200000,
+                'programs' => ['JHT'],
+                'status_tindak_lanjut' => 'Sudah dihubungi',
+            ]],
+        ]);
+
+        $response->assertOk();
+        $response->assertJsonPath('created', 0);
+        $this->assertDatabaseHas('potensi', [
+            'id' => $potensi->id,
+            'user_id' => $otherUser->id,
+            'nama_usaha' => 'PT Pelepasan Data',
+            'deleted_at' => null,
+        ]);
+    }
+
+    public function test_program_potensi_is_replaced_and_can_be_cleared(): void
+    {
+        $user = User::factory()->create();
+        $potensi = Potensi::create([
+            'user_id' => $user->id,
+            'tanggal_input' => '2026-09-01',
+            'nama_usaha' => 'PT Program Uji',
+            'segmen' => 'PU',
+            'uraian' => 'Uji program potensi',
+            'alamat' => 'Alamat program',
+            'estimasi_tk' => 15,
+            'estimasi_upah' => 15000000,
+            'estimasi_iuran' => 1500000,
+            'status_tindak_lanjut' => 'Belum dihubungi',
+        ]);
+        $potensi->programPotensi()->createMany([
+            ['jenis_program' => 'JKK'],
+            ['jenis_program' => 'JKM'],
+        ]);
+
+        $this->actingAs($user)
+            ->put(route('potensi.update', $potensi), [
+                'tanggal_input' => '2026-09-01',
+                'nama_usaha' => 'PT Program Uji',
+                'segmen' => 'PU',
+                'uraian' => 'Uji program potensi',
+                'alamat' => 'Alamat program',
+                'estimasi_tk' => 15,
+                'estimasi_upah' => 15000000,
+                'estimasi_iuran' => 1500000,
+                'status_tindak_lanjut' => 'Belum dihubungi',
+                'programs' => ['JHT', 'JHT', 'JP'],
+            ])
+            ->assertRedirect(route('potensi.show', $potensi));
+
+        $this->assertDatabaseMissing('program_potensi', ['potensi_id' => $potensi->id, 'jenis_program' => 'JKK']);
+        $this->assertDatabaseMissing('program_potensi', ['potensi_id' => $potensi->id, 'jenis_program' => 'JKM']);
+        $this->assertDatabaseCount('program_potensi', 2);
+        $this->assertDatabaseHas('program_potensi', ['potensi_id' => $potensi->id, 'jenis_program' => 'JHT']);
+        $this->assertDatabaseHas('program_potensi', ['potensi_id' => $potensi->id, 'jenis_program' => 'JP']);
+
+        $this->actingAs($user)
+            ->put(route('potensi.update', $potensi), [
+                'tanggal_input' => '2026-09-01',
+                'nama_usaha' => 'PT Program Uji',
+                'segmen' => 'PU',
+                'uraian' => 'Uji program potensi',
+                'alamat' => 'Alamat program',
+                'estimasi_tk' => 15,
+                'estimasi_upah' => 15000000,
+                'estimasi_iuran' => 1500000,
+                'status_tindak_lanjut' => 'Belum dihubungi',
+                'programs' => [],
+            ])
+            ->assertRedirect(route('potensi.show', $potensi));
+
+        $this->assertDatabaseMissing('program_potensi', ['potensi_id' => $potensi->id]);
+    }
+
     public function test_authenticated_user_can_generate_sp1(): void
     {
         $user = User::factory()->create();
@@ -118,7 +528,7 @@ class PotensiCrudTest extends TestCase
 
         $response->assertRedirect('/potensi');
 
-        $potensi = \App\Models\Potensi::firstWhere('nama_usaha', 'PT Cetak SP1');
+        $potensi = Potensi::firstWhere('nama_usaha', 'PT Cetak SP1');
 
         $resp = $this->actingAs($user)->get(route('potensi.sp1', $potensi));
 
@@ -153,10 +563,12 @@ class PotensiCrudTest extends TestCase
 
         $response->assertOk();
         $response->assertHeader('Content-Type', 'application/pdf');
+        $response->assertHeader('Content-Disposition', 'attachment; filename=SP1_'.$potensi->id.'.pdf');
         $this->assertDatabaseHas('potensi', [
             'id' => $potensi->id,
             'status_sp1' => true,
-        ]); 
+        ]);
+        $this->assertNotNull($potensi->fresh()->tanggal_cetak_sp1);
     }
 
     public function test_authenticated_user_can_export_potensi_excel(): void
@@ -303,6 +715,24 @@ class PotensiCrudTest extends TestCase
 
         $response->assertOk();
         $this->assertStringNotContainsString('Data Export Privat', $response->getContent());
+    }
+
+    public function test_export_when_no_data_still_contains_valid_excel_header(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get(route('potensi.export'));
+        $path = tempnam(sys_get_temp_dir(), 'potensi-empty-export-');
+        file_put_contents($path, $response->streamedContent());
+
+        try {
+            $sheet = IOFactory::load($path)->getActiveSheet();
+            $this->assertSame('Tanggal Input', $sheet->getCell('A1')->getValue());
+            $this->assertSame('Program JKK, JKM, JHT, JP, JKP', $sheet->getCell('L1')->getValue());
+            $this->assertSame('A2', $sheet->getFreezePane());
+        } finally {
+            unlink($path);
+        }
     }
 
     public function test_authenticated_user_can_download_the_import_template(): void

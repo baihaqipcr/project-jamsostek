@@ -15,8 +15,8 @@
 </head>
 <body>
     <div class="kop">
-        <div class="judul">KEMENTERIAN KESEJAHTERAAN SOSIAL</div>
-        <div>BPJS Ketenagakerjaan</div>
+        <div class="judul">BPJS Ketenagakerjaan</div>
+        <div>Kantor Cabang Kota Pekanbaru</div>
         <hr />
         <h3>Surat Pemberitahuan 1 (SP1)</h3>
     </div>
@@ -34,6 +34,12 @@
             <td>Nama Usaha</td>
             <td>: {{ $potensi->nama_usaha }}</td>
         </tr>
+        @if($potensi->npwp)
+        <tr>
+            <td>NPWP</td>
+            <td>: {{ $potensi->npwp }}</td>
+        </tr>
+        @endif
         <tr>
             <td>Segmen</td>
             <td>: {{ $potensi->segmen }}</td>

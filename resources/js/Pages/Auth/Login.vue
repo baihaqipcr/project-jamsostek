@@ -91,6 +91,12 @@ const submit = () => {
                     Masuk
                 </PrimaryButton>
                 </div>
+                <a
+                    :href="route('auth.google')"
+                    class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50"
+                >
+                    Masuk dengan Google
+                </a>
                 <p class="text-center text-sm text-slate-600">
                     Belum punya akun?
                     <Link :href="route('register')" class="font-bold text-[#05ADDC] transition hover:text-[#087a43]">Daftar</Link>

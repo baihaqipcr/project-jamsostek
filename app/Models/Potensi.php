@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Potensi extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'potensi';
 
@@ -21,6 +22,7 @@ class Potensi extends Model
         'segmen',
         'uraian',
         'alamat',
+        'kecamatan',
         'latitude',
         'longitude',
         'estimasi_tk',

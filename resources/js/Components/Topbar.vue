@@ -46,7 +46,8 @@ const logout = () => {
             <div class="flex min-w-0 items-center gap-3">
                 <button
                     type="button"
-                    class="interactive-button rounded-lg p-2 text-slate-600 hover:bg-white/70 lg:hidden"
+                    class="interactive-button flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-white/70 focus:outline-none focus:ring-2 focus:ring-[#05ADDC]/40 focus:ring-offset-2 lg:hidden"
+                    aria-label="Buka menu"
                     @click="showingSidebar = true"
                 >
                     <Menu class="h-5 w-5" />

@@ -13,7 +13,7 @@ const props = defineProps({
     },
     filters: {
         type: Object,
-        default: () => ({ segmen: '', status: '' }),
+        default: () => ({ kecamatan: '', segmen: '', status: '' }),
     },
     aggregates: {
         type: Object,
@@ -68,6 +68,7 @@ const applyFilter = (event) => {
     router.get(
         route('potensi.index'),
         {
+            kecamatan: form.kecamatan.value,
             segmen: form.segmen.value,
             status: form.status.value,
         },
@@ -81,6 +82,14 @@ const destroy = (potensi) => {
     }
 
     router.delete(route('potensi.destroy', potensi.id));
+};
+
+const updateStatus = (potensi, event) => {
+    router.patch(route('potensi.status.update', potensi.id), {
+        status_tindak_lanjut: event.target.value,
+    }, {
+        preserveScroll: true,
+    });
 };
 
 const formatNumber = (value) => Number(value || 0).toLocaleString('id-ID');
@@ -165,7 +174,25 @@ const formatNumber = (value) => Number(value || 0).toLocaleString('id-ID');
         </div>
     </div>
 
-    <form class="glass-panel mb-5 grid grid-cols-1 gap-3 rounded-2xl p-4 md:grid-cols-[1fr_1fr_auto]" @submit.prevent="applyFilter">
+    <form class="glass-panel mb-5 grid grid-cols-1 gap-3 rounded-2xl p-4 md:grid-cols-[1fr_1fr_1fr_auto]" @submit.prevent="applyFilter">
+        <select name="kecamatan" class="app-input" :value="filters.kecamatan">
+            <option value="">Semua kecamatan</option>
+            <option value="Binawidya">Binawidya</option>
+            <option value="Bukit Raya">Bukit Raya</option>
+            <option value="Kulim">Kulim</option>
+            <option value="Lima Puluh">Lima Puluh</option>
+            <option value="Marpoyan Damai">Marpoyan Damai</option>
+            <option value="Payung Sekaki">Payung Sekaki</option>
+            <option value="Pekanbaru Kota">Pekanbaru Kota</option>
+            <option value="Rumbai">Rumbai</option>
+            <option value="Rumbai Barat">Rumbai Barat</option>
+            <option value="Rumbai Timur">Rumbai Timur</option>
+            <option value="Sail">Sail</option>
+            <option value="Senapelan">Senapelan</option>
+            <option value="Sukajadi">Sukajadi</option>
+            <option value="Tenayan Raya">Tenayan Raya</option>
+            <option value="Tuah Madani">Tuah Madani</option>
+        </select>
         <select name="segmen" class="app-input" :value="filters.segmen">
             <option value="">Semua segmen</option>
             <option value="PU">PU</option>
@@ -224,7 +251,19 @@ const formatNumber = (value) => Number(value || 0).toLocaleString('id-ID');
                         </td>
                         <td class="px-4 py-3">{{ formatNumber(potensi.estimasi_tk) }}</td>
                         <td class="px-4 py-3">Rp {{ formatNumber(potensi.estimasi_iuran) }}</td>
-                        <td class="px-4 py-3 text-slate-700">{{ potensi.status_tindak_lanjut }}</td>
+                        <td class="px-4 py-3">
+                            <select
+                                class="app-input min-w-40 py-2"
+                                :value="potensi.status_tindak_lanjut"
+                                :aria-label="`Status tindak lanjut ${potensi.nama_usaha}`"
+                                @change="updateStatus(potensi, $event)"
+                            >
+                                <option value="Belum dihubungi">Belum dihubungi</option>
+                                <option value="Sudah dihubungi">Sudah dihubungi</option>
+                                <option value="Jadi peserta">Jadi peserta</option>
+                                <option value="Ditolak">Ditolak</option>
+                            </select>
+                        </td>
                         <td class="px-4 py-3">
                             <div class="flex flex-wrap gap-3">
                                 <Link :href="route('potensi.show', potensi.id)" class="font-medium text-brand-blue hover:underline">Detail</Link>

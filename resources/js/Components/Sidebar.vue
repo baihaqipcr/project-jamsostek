@@ -6,6 +6,7 @@ import {
     ClipboardList,
     FileSpreadsheet,
     FileUp,
+    Map,
     PanelLeftClose,
     PanelLeftOpen,
     Plus,
@@ -22,6 +23,12 @@ const currentPath = computed(() => page.url.split('?')[0]);
 const isPotensiSectionActive = computed(() => currentPath.value.startsWith('/potensi/') || currentPath.value === '/potensi' || currentPath.value === '/profile');
 
 const links = computed(() => [
+    {
+        label: 'Peta Spasial',
+        href: route('potensi.peta'),
+        active: currentPath.value === '/peta',
+        icon: Map,
+    },
     {
         label: 'Tambah Potensi',
         href: route('potensi.create'),
@@ -77,7 +84,7 @@ const user = computed(() => page.props.auth.user);
                     </Link>
                     <button
                         type="button"
-                        class="sidebar-collapse-button absolute right-3 top-3 hidden rounded-lg p-2 text-white/80 hover:bg-white/15 hover:text-white lg:block"
+                        class="sidebar-collapse-button absolute right-3 top-3 hidden h-11 w-11 items-center justify-center rounded-lg text-white/80 hover:bg-white/15 hover:text-white focus:outline-none focus:ring-2 focus:ring-[#D6E65D] lg:flex"
                         title="Tutup sidebar"
                         aria-label="Tutup sidebar"
                         @click="collapsed = true"
