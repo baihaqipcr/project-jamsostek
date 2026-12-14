@@ -5,7 +5,8 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 
 defineProps({
     canResetPassword: {
@@ -16,11 +17,15 @@ defineProps({
     },
 });
 
+const page = usePage();
+
 const form = useForm({
     email: '',
     password: '',
     remember: false,
 });
+
+const emailError = computed(() => form.errors.email || page.props.errors?.email);
 
 const submit = () => {
     form.post(route('login'), {
@@ -55,7 +60,7 @@ const submit = () => {
                     autofocus
                     autocomplete="username"
                 />
-                <InputError class="mt-2" :message="form.errors.email" />
+                <InputError class="mt-2" :message="emailError" />
             </div>
 
             <div class="auth-reveal auth-delay-3 mt-4">
@@ -93,7 +98,7 @@ const submit = () => {
                 </div>
                 <a
                     :href="route('auth.google')"
-                    class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50"
+                    class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#05ADDC] focus-visible:ring-offset-2"
                 >
                     Masuk dengan Google
                 </a>
