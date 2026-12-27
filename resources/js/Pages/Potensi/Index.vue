@@ -13,7 +13,7 @@ const props = defineProps({
     },
     filters: {
         type: Object,
-        default: () => ({ kecamatan: '', segmen: '', status: '' }),
+        default: () => ({ kecamatan: '', segmen: '', status: '', search: '' }),
     },
     aggregates: {
         type: Object,
@@ -71,6 +71,7 @@ const applyFilter = (event) => {
             kecamatan: form.kecamatan.value,
             segmen: form.segmen.value,
             status: form.status.value,
+            search: form.search.value,
         },
         { preserveState: true, replace: true },
     );
@@ -97,24 +98,6 @@ const formatNumber = (value) => Number(value || 0).toLocaleString('id-ID');
 
 <template>
     <Head title="Daftar Potensi" />
-
-    <section class="dashboard-hero mb-6 overflow-hidden rounded-[2rem] p-6 text-white shadow-2xl shadow-emerald-950/10 sm:p-8">
-        <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-                <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#D6E65D] backdrop-blur">
-                    <Sparkles class="h-3.5 w-3.5" /> Bidang KSI
-                </div>
-                <h1 class="max-w-2xl text-3xl font-extrabold tracking-tight sm:text-5xl">Selamat datang, {{ displayName }}.</h1>
-                <p class="mt-3 max-w-xl text-sm leading-6 text-white/70 sm:text-base">Pantau potensi calon peserta dan gerakkan tindak lanjut hari ini dari satu ruang kerja.</p>
-            </div>
-            <div class="grid grid-cols-2 gap-3 sm:flex">
-                <div class="hero-mini-stat"><span>Total potensi</span><strong>{{ totalRecords }}</strong></div>
-                <div class="hero-mini-stat"><span>Tenaga kerja</span><strong>{{ formatNumber(totalTk) }}</strong></div>
-            </div>
-        </div>
-        <div class="dashboard-hero-orb dashboard-hero-orb-one" />
-        <div class="dashboard-hero-orb dashboard-hero-orb-two" />
-    </section>
 
     <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
@@ -174,7 +157,15 @@ const formatNumber = (value) => Number(value || 0).toLocaleString('id-ID');
         </div>
     </div>
 
-    <form class="glass-panel mb-5 grid grid-cols-1 gap-3 rounded-2xl p-4 md:grid-cols-[1fr_1fr_1fr_auto]" @submit.prevent="applyFilter">
+    <form class="glass-panel mb-5 grid grid-cols-1 gap-3 rounded-2xl p-4 md:grid-cols-2 xl:grid-cols-[1.25fr_1fr_1fr_1fr_auto]" @submit.prevent="applyFilter">
+        <input
+            name="search"
+            type="search"
+            class="app-input"
+            :value="filters.search"
+            placeholder="Cari nama usaha atau NPWP"
+            aria-label="Cari nama usaha atau NPWP"
+        />
         <select name="kecamatan" class="app-input" :value="filters.kecamatan">
             <option value="">Semua kecamatan</option>
             <option value="Binawidya">Binawidya</option>

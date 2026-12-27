@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\PotensiController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
@@ -13,9 +14,7 @@ Route::middleware('auth')->group(function () {
         return redirect()->route('potensi.index');
     })->name('home');
 
-    Route::get('/dashboard', function () {
-        return redirect()->route('potensi.index');
-    })->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::prefix('potensi')->name('potensi.')->whereNumber('potensi')->group(function () {
         Route::get('/', [PotensiController::class, 'index'])->name('index');

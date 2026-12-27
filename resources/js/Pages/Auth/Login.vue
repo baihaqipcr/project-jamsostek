@@ -1,5 +1,6 @@
 <script setup>
 import Checkbox from '@/Components/Checkbox.vue';
+import AuthPasswordField from '@/Components/AuthPasswordField.vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
@@ -36,20 +37,27 @@ const submit = () => {
 
 <template>
     <GuestLayout>
-        <Head title="Masuk" />
+        <Head title="Masuk Petugas" />
 
-        <div class="auth-reveal auth-delay-1">
-            <p class="text-xs font-bold uppercase tracking-[0.22em] text-[#087a43]">Ruang kerja KSI</p>
-            <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-[#3AB44A]">Masuk petugas</h1>
-            <p class="mt-2 mb-6 text-sm leading-6 text-slate-600">Gunakan akun bidang KSI untuk mencatat potensi.</p>
+        <div class="mb-7">
+            <h1 class="text-[1.75rem] font-semibold leading-tight tracking-tight text-slate-900">
+                Masuk Petugas
+            </h1>
+            <p class="mt-2 text-sm leading-6 text-slate-600">
+                Gunakan akun Bidang KSI yang terdaftar untuk melanjutkan.
+            </p>
         </div>
 
-        <div v-if="status" class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-sm font-medium text-emerald-700">
+        <div
+            v-if="status"
+            role="status"
+            class="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800"
+        >
             {{ status }}
         </div>
 
-        <form @submit.prevent="submit">
-            <div class="auth-reveal auth-delay-2">
+        <form class="space-y-5" novalidate @submit.prevent="submit">
+            <div>
                 <InputLabel for="email" value="Email" class="auth-label" />
                 <TextInput
                     id="email"
@@ -59,54 +67,56 @@ const submit = () => {
                     required
                     autofocus
                     autocomplete="username"
+                    :aria-invalid="Boolean(emailError)"
+                    :aria-describedby="emailError ? 'email-error' : undefined"
                 />
-                <InputError class="mt-2" :message="emailError" />
+                <InputError id="email-error" role="alert" class="mt-1.5" :message="emailError" />
             </div>
 
-            <div class="auth-reveal auth-delay-3 mt-4">
-                <InputLabel for="password" value="Kata sandi" class="auth-label" />
-                <TextInput
-                    id="password"
-                    type="password"
-                    class="auth-input mt-1 block w-full"
-                    v-model="form.password"
-                    required
-                    autocomplete="current-password"
-                />
-                <InputError class="mt-2" :message="form.errors.password" />
-            </div>
+            <AuthPasswordField
+                id="password"
+                v-model="form.password"
+                label="Kata sandi"
+                autocomplete="current-password"
+                :error="form.errors.password"
+            />
 
-            <div class="auth-reveal auth-delay-4 mt-4 block">
-                <label class="flex items-center">
-                    <Checkbox name="remember" v-model:checked="form.remember" />
-                    <span class="ms-2 text-sm text-slate-600">Ingat saya</span>
+            <div class="flex items-center justify-between gap-3">
+                <label for="remember" class="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-slate-700">
+                    <Checkbox
+                        id="remember"
+                        name="remember"
+                        class="auth-checkbox"
+                        v-model:checked="form.remember"
+                    />
+                    <span>Ingat saya</span>
                 </label>
-            </div>
-
-            <div class="auth-reveal auth-delay-5 mt-6 flex flex-col gap-4">
-                <div class="flex items-center justify-between gap-4">
                 <Link
                     v-if="canResetPassword"
                     :href="route('password.request')"
-                    class="text-sm font-semibold text-[#05ADDC] transition hover:text-[#087a43] hover:underline"
+                    class="text-sm font-medium text-[#087A43] underline-offset-4 hover:text-[#066235] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087A43] focus-visible:ring-offset-2"
                 >
                     Lupa kata sandi?
                 </Link>
-                <PrimaryButton class="auth-primary-button" :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
-                    Masuk
-                </PrimaryButton>
-                </div>
-                <a
-                    :href="route('auth.google')"
-                    class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#05ADDC] focus-visible:ring-offset-2"
-                >
-                    Masuk dengan Google
-                </a>
-                <p class="text-center text-sm text-slate-600">
-                    Belum punya akun?
-                    <Link :href="route('register')" class="font-bold text-[#05ADDC] transition hover:text-[#087a43]">Daftar</Link>
-                </p>
             </div>
+
+            <PrimaryButton
+                type="submit"
+                class="auth-primary-button w-full"
+                :disabled="form.processing"
+            >
+                {{ form.processing ? 'Memproses...' : 'Masuk' }}
+            </PrimaryButton>
         </form>
+
+        <div class="mt-7 border-t border-slate-200 pt-5 text-center text-sm text-slate-600">
+            Belum punya akun?
+            <Link
+                :href="route('register')"
+                class="ml-1 font-semibold text-[#087A43] underline-offset-4 hover:text-[#066235] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087A43] focus-visible:ring-offset-2"
+            >
+                Daftar akun
+            </Link>
+        </div>
     </GuestLayout>
 </template>

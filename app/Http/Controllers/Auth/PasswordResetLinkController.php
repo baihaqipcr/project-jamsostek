@@ -31,6 +31,9 @@ class PasswordResetLinkController extends Controller
     {
         $request->validate([
             'email' => 'required|email',
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
         ]);
 
         // We will send the password reset link to this user. Once we have attempted
@@ -41,11 +44,17 @@ class PasswordResetLinkController extends Controller
         );
 
         if ($status == Password::RESET_LINK_SENT) {
-            return back()->with('status', __($status));
+            return back()->with('status', 'Tautan pemulihan kata sandi telah dikirim ke email Anda.');
         }
 
+        $message = match ($status) {
+            Password::INVALID_USER => 'Akun dengan alamat email tersebut tidak ditemukan.',
+            Password::RESET_THROTTLED => 'Tunggu beberapa saat sebelum meminta tautan baru.',
+            default => 'Permintaan pemulihan kata sandi tidak dapat diproses.',
+        };
+
         throw ValidationException::withMessages([
-            'email' => [trans($status)],
+            'email' => [$message],
         ]);
     }
 }

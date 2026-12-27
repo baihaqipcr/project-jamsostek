@@ -1,4 +1,5 @@
 <script setup>
+import AuthPasswordField from '@/Components/AuthPasswordField.vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
@@ -14,40 +15,43 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.post(route('register'));
+    form.post(route('register'), {
+        onFinish: () => form.reset('password', 'password_confirmation'),
+    });
 };
 </script>
 
 <template>
     <GuestLayout>
-        <Head title="Register" />
+        <Head title="Daftar Akun Petugas" />
 
-        <div class="auth-reveal auth-delay-1">
-            <p class="text-xs font-bold uppercase tracking-[0.22em] text-[#087a43]">Akses petugas</p>
-            <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-[#3AB44A]">Daftar petugas</h1>
-            <p class="mt-2 mb-6 text-sm leading-6 text-slate-600">Buat akun bidang KSI untuk mencatat potensi.</p>
+        <div class="mb-6">
+            <h1 class="text-[1.75rem] font-semibold leading-tight tracking-tight text-slate-900">
+                Daftar Akun Petugas
+            </h1>
+            <p class="mt-2 text-sm leading-6 text-slate-600">
+                Buat akun untuk mengakses ruang kerja Bidang KSI.
+            </p>
         </div>
 
-        <form @submit.prevent="submit">
-            <div class="auth-reveal auth-delay-2">
+        <form class="space-y-4" novalidate @submit.prevent="submit">
+            <div>
                 <InputLabel for="name" value="Nama Lengkap" class="auth-label" />
-
                 <TextInput
                     id="name"
                     type="text"
                     class="auth-input mt-1 block w-full"
                     v-model="form.name"
                     required
-                    autofocus
                     autocomplete="name"
+                    :aria-invalid="Boolean(form.errors.name)"
+                    :aria-describedby="form.errors.name ? 'name-error' : undefined"
                 />
-
-                <InputError class="mt-2" :message="form.errors.name" />
+                <InputError id="name-error" role="alert" class="mt-1.5" :message="form.errors.name" />
             </div>
 
-            <div class="auth-reveal auth-delay-3 mt-4">
-                <InputLabel for="email" value="Email (KSI)" class="auth-label" />
-
+            <div>
+                <InputLabel for="email" value="Email" class="auth-label" />
                 <TextInput
                     id="email"
                     type="email"
@@ -55,54 +59,42 @@ const submit = () => {
                     v-model="form.email"
                     required
                     autocomplete="username"
+                    :aria-invalid="Boolean(form.errors.email)"
+                    :aria-describedby="form.errors.email ? 'email-error' : undefined"
                 />
-
-                <InputError class="mt-2" :message="form.errors.email" />
+                <InputError id="email-error" role="alert" class="mt-1.5" :message="form.errors.email" />
             </div>
 
-            <div class="auth-reveal auth-delay-4 mt-6 flex flex-col gap-4">
-                <div>
-                    <InputLabel for="password" value="Kata sandi" class="auth-label" />
-                    <TextInput
-                        id="password"
-                        type="password"
-                        class="auth-input mt-1 block w-full"
-                        v-model="form.password"
-                        required
-                        autocomplete="new-password"
-                    />
-                    <InputError class="mt-2" :message="form.errors.password" />
-                </div>
+            <AuthPasswordField
+                id="password"
+                v-model="form.password"
+                label="Kata sandi"
+                autocomplete="new-password"
+                :error="form.errors.password"
+            />
 
-                <div>
-                    <InputLabel for="password_confirmation" value="Konfirmasi kata sandi" class="auth-label" />
-                    <TextInput
-                        id="password_confirmation"
-                        type="password"
-                        class="auth-input mt-1 block w-full"
-                        v-model="form.password_confirmation"
-                        required
-                        autocomplete="new-password"
-                    />
-                    <InputError class="mt-2" :message="form.errors.password_confirmation" />
-                </div>
+            <AuthPasswordField
+                id="password_confirmation"
+                v-model="form.password_confirmation"
+                label="Konfirmasi kata sandi"
+                autocomplete="new-password"
+                :error="form.errors.password_confirmation"
+            />
 
-                <div class="flex flex-col-reverse items-center justify-between gap-3 sm:flex-row">
+            <div class="flex flex-col-reverse items-stretch justify-between gap-4 pt-2 sm:flex-row sm:items-center">
                 <Link
                     :href="route('login')"
-                    class="text-sm font-semibold text-[#05ADDC] transition hover:text-[#087a43] hover:underline"
+                    class="text-center text-sm font-medium text-[#087A43] underline-offset-4 hover:text-[#066235] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087A43] focus-visible:ring-offset-2 sm:text-left"
                 >
                     Sudah punya akun? Masuk
                 </Link>
-
                 <PrimaryButton
-                    class="auth-primary-button"
-                    :class="{ 'opacity-25': form.processing }"
+                    type="submit"
+                    class="auth-primary-button w-full sm:w-auto"
                     :disabled="form.processing"
                 >
-                    Daftar petugas
+                    {{ form.processing ? 'Memproses...' : 'Daftar akun' }}
                 </PrimaryButton>
-                </div>
             </div>
         </form>
     </GuestLayout>

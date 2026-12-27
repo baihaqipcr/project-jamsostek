@@ -8,9 +8,11 @@ const page = usePage();
 const currentPath = computed(() => page.url.split('?')[0]);
 
 const crumbs = computed(() => {
-    const items = [{ label: 'Beranda', href: route('potensi.index') }];
+    const items = [{ label: 'Beranda', href: route('dashboard') }];
 
-    if (currentPath.value === '/potensi/create') {
+    if (currentPath.value === '/dashboard') {
+        items.push({ label: 'Dashboard' });
+    } else if (currentPath.value === '/potensi/create') {
         items.push({ label: 'Tambah Potensi' });
     } else if (/^\/potensi\/\d+\/edit$/.test(currentPath.value)) {
         items.push({ label: 'Daftar Potensi', href: route('potensi.index') });

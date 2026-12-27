@@ -34,4 +34,15 @@ class RegistrationTest extends TestCase
         ]);
         $response->assertRedirect(route('dashboard', absolute: false));
     }
+
+    public function test_registration_validation_errors_are_in_indonesian(): void
+    {
+        $response = $this->post('/register', []);
+
+        $response->assertSessionHasErrors([
+            'name' => 'Nama lengkap wajib diisi.',
+            'email' => 'Email wajib diisi.',
+            'password' => 'Kata sandi wajib diisi.',
+        ]);
+    }
 }

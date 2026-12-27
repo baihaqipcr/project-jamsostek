@@ -38,6 +38,24 @@ class PotensiCrudTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_authenticated_user_can_view_dashboard(): void
+    {
+        $user = User::factory()->create();
+        $this->createPotensiForTest($user, 'PU', 'Jadi peserta', 100000, 10);
+
+        $response = $this->actingAs($user)->get('/dashboard');
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('Dashboard')
+            ->where('canViewAll', false)
+            ->where('kpi.total_potensi', 1)
+            ->has('statusDistribution', 4)
+            ->has('segmenDistribution', 3)
+            ->has('monthlyTrend', 6)
+        );
+    }
+
     public function test_potensi_index_returns_user_scoped_all_and_filtered_aggregates(): void
     {
         $user = User::factory()->create();

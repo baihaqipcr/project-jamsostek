@@ -23,38 +23,43 @@ const verificationLinkSent = computed(
 
 <template>
     <GuestLayout>
-        <Head title="Email Verification" />
+        <Head title="Verifikasi Email" />
 
-        <div class="mb-4 text-sm text-gray-600">
-            Thanks for signing up! Before getting started, could you verify your
-            email address by clicking on the link we just emailed to you? If you
-            didn't receive the email, we will gladly send you another.
+        <div class="mb-7">
+            <h1 class="text-[1.75rem] font-semibold leading-tight tracking-tight text-slate-900">
+                Verifikasi Email
+            </h1>
+            <p class="mt-2 text-sm leading-6 text-slate-600">
+                Buka tautan verifikasi yang dikirim ke email Anda. Jika belum menerimanya, kirim ulang tautan di bawah.
+            </p>
         </div>
 
         <div
-            class="mb-4 text-sm font-medium text-green-600"
             v-if="verificationLinkSent"
+            role="status"
+            class="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800"
         >
-            A new verification link has been sent to the email address you
-            provided during registration.
+            Tautan verifikasi baru telah dikirim ke email Anda.
         </div>
 
         <form @submit.prevent="submit">
-            <div class="mt-4 flex items-center justify-between">
+            <div class="flex flex-col-reverse items-stretch justify-between gap-4 sm:flex-row sm:items-center">
                 <PrimaryButton
-                    :class="{ 'opacity-25': form.processing }"
+                    type="submit"
+                    class="auth-primary-button w-full sm:w-auto"
                     :disabled="form.processing"
                 >
-                    Resend Verification Email
+                    {{ form.processing ? 'Mengirim...' : 'Kirim ulang tautan verifikasi' }}
                 </PrimaryButton>
 
                 <Link
                     :href="route('logout')"
                     method="post"
                     as="button"
-                    class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                    >Log Out</Link
+                    class="min-h-11 text-sm font-medium text-slate-700 underline-offset-4 hover:text-[#066235] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087A43] focus-visible:ring-offset-2"
                 >
+                    Keluar
+                </Link>
             </div>
         </form>
     </GuestLayout>

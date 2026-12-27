@@ -37,6 +37,16 @@ class PotensiController extends Controller
             $query->where('kecamatan', $request->string('kecamatan'));
         }
 
+        if ($request->filled('search')) {
+            $search = $request->string('search')->trim()->toString();
+            if ($search !== '') {
+                $query->where(function ($searchQuery) use ($search) {
+                    $searchQuery->where('nama_usaha', 'like', "%{$search}%")
+                        ->orWhere('npwp', 'like', "%{$search}%");
+                });
+            }
+        }
+
         $filteredAggregates = (clone $query)
             ->selectRaw("COUNT(*) as total_count, SUM(CASE WHEN status_tindak_lanjut = 'Jadi peserta' THEN 1 ELSE 0 END) as active_count, COALESCE(SUM(estimasi_iuran), 0) as total_iuran")
             ->first();
@@ -60,6 +70,7 @@ class PotensiController extends Controller
                 'segmen' => $request->string('segmen')->toString(),
                 'status' => $request->string('status')->toString(),
                 'kecamatan' => $request->string('kecamatan')->toString(),
+                'search' => $request->string('search')->toString(),
             ],
         ]);
     }

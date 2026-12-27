@@ -1,4 +1,5 @@
 <script setup>
+import AuthPasswordField from '@/Components/AuthPasswordField.vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
@@ -33,69 +34,56 @@ const submit = () => {
 
 <template>
     <GuestLayout>
-        <Head title="Reset Password" />
+        <Head title="Buat Kata Sandi Baru" />
 
-        <form @submit.prevent="submit">
+        <div class="mb-6">
+            <h1 class="text-[1.75rem] font-semibold leading-tight tracking-tight text-slate-900">
+                Buat Kata Sandi Baru
+            </h1>
+            <p class="mt-2 text-sm leading-6 text-slate-600">
+                Masukkan email akun dan kata sandi baru.
+            </p>
+        </div>
+
+        <form class="space-y-4" novalidate @submit.prevent="submit">
             <div>
-                <InputLabel for="email" value="Email" />
-
+                <InputLabel for="email" value="Email" class="auth-label" />
                 <TextInput
                     id="email"
                     type="email"
-                    class="mt-1 block w-full"
+                    class="auth-input mt-1 block w-full"
                     v-model="form.email"
                     required
                     autofocus
                     autocomplete="username"
+                    :aria-invalid="Boolean(form.errors.email)"
+                    :aria-describedby="form.errors.email ? 'email-error' : undefined"
                 />
-
-                <InputError class="mt-2" :message="form.errors.email" />
+                <InputError id="email-error" role="alert" class="mt-1.5" :message="form.errors.email" />
             </div>
 
-            <div class="mt-4">
-                <InputLabel for="password" value="Password" />
+            <AuthPasswordField
+                id="password"
+                v-model="form.password"
+                label="Kata sandi baru"
+                autocomplete="new-password"
+                :error="form.errors.password"
+            />
+            <AuthPasswordField
+                id="password_confirmation"
+                v-model="form.password_confirmation"
+                label="Konfirmasi kata sandi baru"
+                autocomplete="new-password"
+                :error="form.errors.password_confirmation"
+            />
 
-                <TextInput
-                    id="password"
-                    type="password"
-                    class="mt-1 block w-full"
-                    v-model="form.password"
-                    required
-                    autocomplete="new-password"
-                />
-
-                <InputError class="mt-2" :message="form.errors.password" />
-            </div>
-
-            <div class="mt-4">
-                <InputLabel
-                    for="password_confirmation"
-                    value="Confirm Password"
-                />
-
-                <TextInput
-                    id="password_confirmation"
-                    type="password"
-                    class="mt-1 block w-full"
-                    v-model="form.password_confirmation"
-                    required
-                    autocomplete="new-password"
-                />
-
-                <InputError
-                    class="mt-2"
-                    :message="form.errors.password_confirmation"
-                />
-            </div>
-
-            <div class="mt-4 flex items-center justify-end">
-                <PrimaryButton
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Reset Password
-                </PrimaryButton>
-            </div>
+            <PrimaryButton
+                type="submit"
+                class="auth-primary-button w-full"
+                :disabled="form.processing"
+            >
+                {{ form.processing ? 'Memproses...' : 'Simpan kata sandi baru' }}
+            </PrimaryButton>
         </form>
     </GuestLayout>
 </template>

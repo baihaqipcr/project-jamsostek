@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T09:33:58.280Z",
+  "title": "Design System: BPJS Ketenagakerjaan — Potensi KSI",
+  "extensions": {
+    "colorMeta": {
+      "auth-panel": {
+        "role": "primary",
+        "displayName": "Institutional Field Green",
+        "canonical": "#0B3D26",
+        "tonalRamp": [
+          "#081E14",
+          "#0B2A1B",
+          "#0B3D26",
+          "#245A3D",
+          "#4D795F",
+          "#80A18D",
+          "#B8CCBF",
+          "#F2F6F3"
+        ]
+      },
+      "auth-action": {
+        "role": "primary",
+        "displayName": "Action Green",
+        "canonical": "#087A43",
+        "tonalRamp": [
+          "#041C10",
+          "#06331C",
+          "#07552F",
+          "#087A43",
+          "#3D9368",
+          "#79B195",
+          "#B6D4C4",
+          "#F2F8F4"
+        ]
+      },
+      "bpjs-cyan": {
+        "role": "accent",
+        "displayName": "BPJS Cyan",
+        "canonical": "#05addc",
+        "tonalRamp": [
+          "#04212A",
+          "#063B4A",
+          "#075A70",
+          "#057F9F",
+          "#05addc",
+          "#59C5E3",
+          "#A4DEEF",
+          "#F1FAFC"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Auth headline",
+        "purpose": "Names the current authentication task."
+      },
+      "body": {
+        "displayName": "Supporting body",
+        "purpose": "Explains the task and provides secondary context."
+      },
+      "label": {
+        "displayName": "Form label",
+        "purpose": "Identifies an input directly above its control."
+      },
+      "control": {
+        "displayName": "Input text",
+        "purpose": "Displays the value entered into a form control."
+      }
+    },
+    "shadows": [
+      {
+        "name": "auth-focus-ring",
+        "value": "0 0 0 3px rgba(8, 122, 67, 0.2)",
+        "purpose": "Visible focus indicator on an auth input; not surface elevation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "auth-action-hover",
+        "value": "background-color 150ms ease",
+        "purpose": "Communicates the primary button hover state without continuous motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Auth Primary Button",
+      "kind": "button",
+      "refersTo": "auth-primary",
+      "description": "The single high-emphasis submit action on an auth form.",
+      "html": "<button class=\"ds-auth-primary\">Masuk</button>",
+      "css": ".ds-auth-primary { box-sizing: border-box; display: inline-flex; min-height: 44px; align-items: center; justify-content: center; border: 0; border-radius: 8px; padding: 0 16px; background: #087A43; color: #FFFFFF; font: 600 14px/1.25rem \"Plus Jakarta Sans\", Figtree, ui-sans-serif, system-ui, sans-serif; transition: background-color 150ms ease; }\n.ds-auth-primary:hover:not(:disabled) { background: #066235; }\n.ds-auth-primary:focus-visible { outline: 2px solid #087A43; outline-offset: 2px; }\n.ds-auth-primary:active:not(:disabled) { background: #087A43; }\n.ds-auth-primary:disabled { cursor: not-allowed; opacity: 0.6; }"
+    },
+    {
+      "name": "Auth Text Input",
+      "kind": "input",
+      "refersTo": "auth-input",
+      "description": "A 44px field with a clear border and explicit invalid and focus states.",
+      "html": "<label class=\"ds-auth-label\" for=\"ds-email\">Email</label><input class=\"ds-auth-input\" id=\"ds-email\" type=\"email\" autocomplete=\"username\" />",
+      "css": ".ds-auth-label { display: block; margin-bottom: 4px; color: #1E293B; font: 500 14px/1.25rem \"Plus Jakarta Sans\", Figtree, ui-sans-serif, system-ui, sans-serif; }\n.ds-auth-input { box-sizing: border-box; width: 100%; height: 44px; border: 1px solid #CBD5E1; border-radius: 8px; padding: 0 14px; color: #0F172A; font: 400 14px/1.25rem \"Plus Jakarta Sans\", Figtree, ui-sans-serif, system-ui, sans-serif; }\n.ds-auth-input:hover { border-color: #CBD5E1; }\n.ds-auth-input:focus-visible { border-color: #087A43; outline: 2px solid transparent; box-shadow: 0 0 0 3px rgba(8, 122, 67, 0.2); }\n.ds-auth-input:active { border-color: #CBD5E1; }\n.ds-auth-input[aria-invalid=\"true\"] { border-color: #B91C1C; }\n.ds-auth-input[aria-invalid=\"true\"]:focus-visible { box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.18); }"
+    },
+    {
+      "name": "Password Visibility Field",
+      "kind": "input",
+      "refersTo": "auth-input",
+      "description": "A password field with an accessible 44px visibility control.",
+      "html": "<div class=\"ds-password\"><label class=\"ds-auth-label\" for=\"ds-password\">Kata sandi</label><div class=\"ds-password-control\"><input class=\"ds-auth-input\" id=\"ds-password\" type=\"password\" autocomplete=\"current-password\" /><button class=\"ds-password-toggle\" type=\"button\" aria-label=\"Tampilkan kata sandi\" aria-pressed=\"false\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></button></div></div>",
+      "css": ".ds-password-control { position: relative; margin-top: 4px; }\n.ds-password-control .ds-auth-input { padding-right: 48px; }\n.ds-password-toggle { position: absolute; top: 0; right: 0; display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: #475569; }\n.ds-password-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }\n.ds-password-toggle:hover, .ds-password-toggle:active { color: #475569; }\n.ds-password-toggle:focus-visible { outline: 2px solid #087A43; outline-offset: 1px; }"
+    },
+    {
+      "name": "Remember Checkbox",
+      "kind": "input",
+      "refersTo": "auth-input",
+      "description": "A native checkbox with the auth action green and a visible keyboard focus ring.",
+      "html": "<label class=\"ds-auth-check-label\"><input class=\"ds-auth-check\" type=\"checkbox\" name=\"remember\" /><span>Ingat saya</span></label>",
+      "css": ".ds-auth-check-label { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; color: #334155; font: 400 14px/1.5rem \"Plus Jakarta Sans\", Figtree, ui-sans-serif, system-ui, sans-serif; }\n.ds-auth-check { accent-color: #087A43; }\n.ds-auth-check:hover, .ds-auth-check:active { accent-color: #087A43; }\n.ds-auth-check:focus-visible { outline: 2px solid #087A43; outline-offset: 2px; }"
+    },
+    {
+      "name": "Auth Status Message",
+      "kind": "custom",
+      "description": "A concise success or informational response announced as a status.",
+      "html": "<div class=\"ds-auth-status\" role=\"status\">Tautan pemulihan telah dikirim ke email Anda.</div>",
+      "css": ".ds-auth-status { border: 1px solid #A7F3D0; border-radius: 8px; padding: 10px 14px; background: #ECFDF5; color: #065F46; font: 400 14px/1.25rem \"Plus Jakarta Sans\", Figtree, ui-sans-serif, system-ui, sans-serif; }"
+    },
+    {
+      "name": "Pekanbaru Boundary Panel",
+      "kind": "custom",
+      "description": "A static, simplified preview traced from the 15 GeoJSON district rings; production loads the complete boundary paths at runtime.",
+      "html": "<aside class=\"ds-map-pane\" aria-label=\"Konteks wilayah Kota Pekanbaru\"><div class=\"ds-map-grid\" aria-hidden=\"true\"></div><svg class=\"ds-map-lines\" viewBox=\"0 0 600 600\" aria-hidden=\"true\"><path d=\"M78.2,415.8 L97.6,435.2 L111.5,449.2 L113.7,463.4 L135.3,478.6 L216.5,427.8 L126.0,399.7 L132.5,361.4 L104.0,363.4 L93.9,370.8 L94.3,385.9 L87.1,403.7 L78.2,415.8 Z M387.3,514.5 L293.9,525.0 L274.6,546.6 L282.6,491.0 L288.6,414.1 L290.1,398.0 L306.5,388.0 L324.0,388.0 L339.2,408.7 L336.9,438.5 L349.6,459.0 L353.7,480.4 L387.3,514.5 Z M331.7,428.1 L390.4,515.5 L407.7,524.7 L432.4,533.3 L449.6,538.0 L471.4,531.8 L478.8,510.8 L498.8,493.2 L544.2,489.4 L564.2,384.7 L467.5,423.6 L408.7,437.2 L331.7,428.1 Z M314.4,317.6 L313.0,332.0 L314.1,354.6 L285.1,358.3 L272.9,337.1 L280.2,324.1 L293.3,322.7 L286.2,307.5 L273.9,308.9 L277.3,297.8 L288.2,295.9 L305.1,308.0 L314.4,317.6 Z M279.1,393.8 L283.8,407.2 L288.6,414.1 L286.6,428.4 L285.5,456.0 L279.4,512.7 L242.3,553.1 L227.4,534.5 L215.1,510.9 L215.2,475.2 L216.5,422.1 L243.6,398.5 L279.1,393.8 Z M237.7,319.1 L233.7,352.2 L242.7,366.0 L238.8,382.2 L149.0,402.5 L120.8,321.6 L125.3,311.4 L140.5,293.1 L164.0,296.1 L170.2,310.5 L194.2,308.2 L223.5,306.1 L237.7,319.1 Z M272.8,344.4 L285.0,344.4 L283.2,358.0 L282.0,381.1 L281.8,388.2 L276.1,387.5 L272.9,381.1 L272.5,373.1 L266.8,371.0 L262.0,362.9 L262.8,351.9 L268.1,344.3 L272.8,344.4 Z M291.8,88.4 L277.5,166.6 L260.4,181.0 L241.8,198.4 L225.0,218.0 L236.2,258.8 L242.7,321.0 L189.3,308.7 L156.3,308.0 L65.4,254.6 L113.1,135.7 L142.1,93.4 L291.8,88.4 Z M40.7,207.9 L142.2,239.1 L177.2,229.5 L244.5,196.0 L274.7,167.2 L268.2,82.9 L150.0,52.8 L140.6,92.7 L121.0,130.1 L81.1,158.8 L61.5,189.4 L46.8,196.4 L40.7,207.9 Z M271.8,264.7 L479.6,256.1 L543.2,185.0 L518.0,160.9 L499.2,136.0 L466.5,122.7 L452.4,92.4 L454.7,55.8 L419.8,41.6 L387.7,60.2 L335.4,131.3 L294.0,112.5 L271.8,264.7 Z M284.9,358.2 L312.3,361.4 L312.6,370.4 L315.8,378.9 L313.6,382.4 L306.5,388.0 L297.5,392.3 L292.1,395.0 L290.1,397.5 L287.9,400.6 L285.3,402.9 L282.0,381.2 L284.9,358.2 Z M252.1,326.4 L262.9,328.1 L273.4,331.3 L272.9,337.1 L262.8,351.9 L246.9,351.8 L237.2,351.5 L233.7,345.1 L233.9,331.5 L234.5,325.3 L237.0,320.1 L246.8,324.6 L252.1,326.4 Z M262.8,351.9 L267.2,371.2 L276.1,387.5 L241.5,392.1 L238.8,382.2 L240.7,377.1 L241.8,369.5 L242.5,365.4 L239.3,363.9 L237.0,360.2 L237.2,351.4 L252.6,351.8 L262.8,351.9 Z M531.6,216.3 L548.5,323.3 L551.2,458.4 L390.0,517.3 L354.3,480.8 L348.9,460.5 L339.9,441.3 L335.0,420.0 L333.7,393.7 L315.7,378.7 L313.9,351.3 L330.3,295.7 L531.6,216.3 Z M45.0,454.1 L114.4,522.7 L163.9,534.4 L206.5,551.6 L215.2,511.0 L113.5,470.6 L111.5,449.0 L87.6,426.6 L76.4,420.5 L70.7,424.3 L62.4,430.0 L56.1,438.1 L45.0,454.1 Z\" /></svg><h2 class=\"ds-map-title\">Pencatatan potensi kepesertaan</h2><p class=\"ds-map-copy\">Ruang kerja Bidang KSI untuk Kota Pekanbaru.</p></aside>",
+      "css": ".ds-map-pane { position: relative; isolation: isolate; min-height: 280px; overflow: hidden; padding: 24px; background: #0B3D26; color: #FFFFFF; }\n.ds-map-grid { position: absolute; inset: 0; z-index: 0; background-image: linear-gradient(to right, rgba(255,255,255,0.08) 0 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 0 1px, transparent 1px); background-size: 56px 56px; }\n.ds-map-lines { position: absolute; top: 45%; left: 50%; width: min(47vw, 42rem); aspect-ratio: 1; transform: translate(-50%, -50%); fill: none; stroke: rgba(255,255,255,0.34); stroke-width: 1.1; vector-effect: non-scaling-stroke; }\n.ds-map-title, .ds-map-copy { position: relative; z-index: 1; }\n.ds-map-title { max-width: 20rem; margin-top: 170px; font: 600 30px/1.25 \"Plus Jakarta Sans\", Figtree, ui-sans-serif, system-ui, sans-serif; }\n.ds-map-copy { max-width: 38rem; margin-top: 16px; color: rgba(236,253,245,0.85); font: 400 14px/1.5rem \"Plus Jakarta Sans\", Figtree, ui-sans-serif, system-ui, sans-serif; }\n@media (min-width: 1280px) { .ds-map-title { font-size: 36px; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Pekanbaru Field Atlas",
+    "overview": "The authentication entry point treats Pekanbaru's real district boundaries as the system's institutional anchor. The split keeps that place-context beside a straightforward white form, so officers know which workspace they are entering without dashboard metrics or decorative claims.\n\nThe voice is grounded, precise, institutional, and locally rooted. On auth screens, surfaces stay flat and reading comes first: green belongs to the map field and primary action, while the approved coordinate grid remains a quiet cartographic reference behind the GeoJSON linework. This focused treatment sits alongside the existing green/cyan signed-in workspace; it does not replace that surface's current component styles.\n\nTailwind configures Plus Jakarta Sans and Figtree before the system sans fallbacks. No local or remote font loading was found in the app source, so the actual face depends on fonts available in the user's browser.",
+    "keyCharacteristics": [
+      "Real Pekanbaru GeoJSON boundary lines anchor the desktop sign-in surface.",
+      "The approved thin coordinate grid supports the map context; it is not repeated behind the form.",
+      "White form surfaces, restrained green actions, and readable Indonesian labels keep auth tasks clear.",
+      "Mobile removes the map pane and retains a compact horizontal logo header."
+    ],
+    "rules": [
+      {
+        "name": "The One Green Action Rule",
+        "body": "On auth screens, reserve #087A43 for the primary action and its related focus/link cues; hover darkens to #066235.",
+        "section": "colors"
+      },
+      {
+        "name": "The Pekanbaru Boundary Rule",
+        "body": "Keep the real GeoJSON as the map source. The fine coordinate grid belongs behind this linework, never as a substitute for it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Flat Entry Rule",
+        "body": "Keep the authentication form grounded on white; use border and tonal contrast for structure, with elevation reserved for a visible focus state.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep the real Pekanbaru district boundary and the approved coordinate grid together in the desktop auth panel.",
+      "**Do** use #087A43 for auth actions and #066235 for their hover state.",
+      "**Do** preserve the 44px auth control height, 8px radius, visible focus state, and Indonesian validation copy.",
+      "**Do** keep the auth form flat and left-aligned on white, with the map hidden on mobile."
+    ],
+    "donts": [
+      "**Don't** replace the map with generic imagery, invented geography, metrics, or unrelated decorative shapes.",
+      "**Don't** add glass, glow, or decorative gradients to the auth surface.",
+      "**Don't** spread the auth action green across every label, border, and background.",
+      "**Don't** assume Plus Jakarta Sans or Figtree is loaded; retain the system fallback.",
+      "**Don't** apply auth-specific flat-surface rules to the existing signed-in workspace without a separate redesign."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "4d39597347ee544e6d1be00ae3484190ca5e0a0697f69292df8d87a7eef3c7a5"
+  }
+}

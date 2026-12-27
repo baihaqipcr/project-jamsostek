@@ -6,6 +6,7 @@ import {
     ClipboardList,
     FileSpreadsheet,
     FileUp,
+    LayoutDashboard,
     Map,
     PanelLeftClose,
     PanelLeftOpen,
@@ -105,6 +106,17 @@ const user = computed(() => page.props.auth.user);
 
             <nav class="sidebar-navigation min-h-0 flex-1 overflow-y-auto px-3 py-3" aria-label="Navigasi utama">
                 <p class="mb-2 px-3 text-[0.65rem] font-bold uppercase tracking-[0.2em] text-white/45">Menu utama</p>
+                <Link
+                    :href="route('dashboard')"
+                    class="interactive-button mb-2 flex items-center gap-3 rounded-xl border-l-4 px-3 py-2 text-sm font-semibold transition"
+                    :class="currentPath === '/dashboard' ? 'border-[#D6E65D] bg-[#087A43]/80 text-white shadow-lg shadow-cyan-950/20' : 'border-transparent text-white/85 hover:bg-white/15 hover:text-white'"
+                    @click="closeMobile"
+                >
+                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10">
+                        <LayoutDashboard class="h-4 w-4" />
+                    </span>
+                    Dashboard
+                </Link>
                 <div
                     class="flex w-full items-center rounded-xl border-l-4 py-1 text-sm font-semibold transition"
                     :class="isPotensiSectionActive ? 'border-[#D6E65D] bg-[#087A43]/80 text-white shadow-lg shadow-cyan-950/20' : 'border-transparent text-white/85 hover:bg-white/15 hover:text-white'"

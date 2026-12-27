@@ -17,6 +17,12 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_google_oauth_routes_are_not_available(): void
+    {
+        $this->get('/auth/google')->assertNotFound();
+        $this->get('/auth/google/callback')->assertNotFound();
+    }
+
     public function test_users_can_authenticate_using_the_login_screen(): void
     {
         $user = User::factory()->create([
@@ -40,12 +46,25 @@ class AuthenticationTest extends TestCase
             'password' => 'password',
         ]);
 
-        $this->post('/login', [
+        $response = $this->post('/login', [
             'email' => $user->email,
             'password' => 'wrong-password',
         ]);
 
         $this->assertGuest();
+        $response->assertSessionHasErrors([
+            'email' => 'Email atau kata sandi yang dimasukkan salah.',
+        ]);
+    }
+
+    public function test_login_validation_errors_are_in_indonesian(): void
+    {
+        $response = $this->post('/login', []);
+
+        $response->assertSessionHasErrors([
+            'email' => 'Email wajib diisi.',
+            'password' => 'Kata sandi wajib diisi.',
+        ]);
     }
 
     public function test_users_can_logout(): void
